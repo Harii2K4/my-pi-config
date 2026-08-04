@@ -1,0 +1,8 @@
+{
+  "name": "pi-workflows-extension",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "acorn": "^8.17.0"
+  }
+}
