@@ -1,6 +1,7 @@
 ---
 name: html-it
 description: Create polished, self-contained HTML documents instead of long Markdown responses.
+disable-model-invocation: true
 ---
 
 # Communicate in HTML
