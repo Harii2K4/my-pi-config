@@ -30,6 +30,8 @@ const FORCE_KILL_AFTER_MS = 2_000;
 const PREVIEW_MAX_LENGTH = 1_024;
 const STDERR_MAX_LENGTH = 4_096;
 const STDOUT_BUFFER_MAX_BYTES = 4 * 1024 * 1024;
+const META_EXPORT_MAX_BYTES = 2 * 1024 * 1024;
+const META_EXPORT_TIMEOUT_MS = 10_000;
 const SESSION_DIR = path.join(os.tmpdir(), "pi-subagents-opencode");
 
 type JsonRecord = Record<string, unknown>;
@@ -135,6 +137,22 @@ function toolOutput(state: JsonRecord) {
   if (output) return output;
   const metadata = record(state.metadata);
   return stringValue(metadata?.output) ?? safeJson(metadata);
+}
+
+/** Extract the effective model and variant reported by `opencode export`. */
+export function parseOpenCodeSessionMeta(value: unknown) {
+  const info = record(record(value)?.info);
+  const model = record(info?.model);
+  const provider = stringValue(model?.providerID);
+  const modelId = stringValue(model?.id) ?? stringValue(model?.modelID);
+  const variant = stringValue(model?.variant);
+  if (!modelId && !variant) return undefined;
+  return {
+    ...(modelId
+      ? { modelLabel: provider ? `${provider}/${modelId}` : modelId }
+      : {}),
+    ...(variant ? { reasoningEffort: variant } : {}),
+  } satisfies Partial<SubagentMeta>;
 }
 
 /** Verify an explicitly selected agent before the security overlay defines it. */
@@ -297,6 +315,8 @@ const makeOpenCodeSession = (
       interruptRequested: false,
       runSerial: 0,
       process: undefined as ActiveProcess | undefined,
+      metaProbe: undefined as ActiveProcess | undefined,
+      probedSessionId: undefined as string | undefined,
       pendingPrompts: [] as string[],
       runError: undefined as string | undefined,
       finalText: "",
@@ -338,10 +358,66 @@ const makeOpenCodeSession = (
       queueMicrotask(startNextQueued);
     };
 
+    const probeEffectiveMeta = (sessionId: string) => {
+      if (state.closed || state.probedSessionId === sessionId) return;
+      state.probedSessionId = sessionId;
+      let output = "";
+      let timedOut = false;
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      let child: ChildProcessWithoutNullStreams;
+      try {
+        child = spawn(executablePath, ["export", sessionId], {
+          cwd: task.cwd,
+          env: environment,
+          stdio: ["pipe", "pipe", "pipe"],
+          windowsHide: true,
+          detached: process.platform !== "win32",
+        });
+      } catch {
+        return;
+      }
+      const active: ActiveProcess = { child, serial: 0, exited: false };
+      state.metaProbe = active;
+      child.stdin.end();
+      child.stderr.resume();
+      child.stdout.setEncoding("utf8");
+      child.stdout.on("data", (chunk: string) => {
+        output += chunk;
+        if (output.length <= META_EXPORT_MAX_BYTES) return;
+        output = "";
+        timedOut = true;
+        void terminateChild(child, () => active.exited);
+      });
+      child.once("error", () => {
+        // Metadata discovery is best-effort. The main run remains authoritative.
+      });
+      child.once("exit", () => {
+        active.exited = true;
+      });
+      child.once("close", (code, signal) => {
+        if (timer) clearTimeout(timer);
+        if (state.metaProbe === active) state.metaProbe = undefined;
+        if (state.closed || timedOut || code !== 0 || signal) return;
+        try {
+          const meta = parseOpenCodeSessionMeta(JSON.parse(output));
+          if (!meta) return;
+          state.meta = { ...state.meta, ...meta };
+          emit({ _tag: "MetaChanged", meta });
+        } catch {
+          // Older OpenCode versions may not expose model metadata in exports.
+        }
+      });
+      timer = setTimeout(() => {
+        timedOut = true;
+        void terminateChild(child, () => active.exited);
+      }, META_EXPORT_TIMEOUT_MS);
+    };
+
     const updateNativeSession = (sessionId: string) => {
       if (state.meta.nativeSessionId === sessionId) return;
       state.meta = { ...state.meta, nativeSessionId: sessionId };
       emit({ _tag: "MetaChanged", meta: { nativeSessionId: sessionId } });
+      probeEffectiveMeta(sessionId);
     };
 
     const emitTool = (part: JsonRecord) => {
@@ -619,6 +695,10 @@ const makeOpenCodeSession = (
         if (state.activeRun) state.interruptRequested = true;
         const active = state.process;
         if (active) await terminateChild(active.child, () => active.exited);
+        const metaProbe = state.metaProbe;
+        if (metaProbe) {
+          await terminateChild(metaProbe.child, () => metaProbe.exited);
+        }
         if (state.activeRun) {
           settleRun({
             _tag: "Interrupted",
