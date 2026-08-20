@@ -2,18 +2,20 @@
 
 /** Describes subagent_spawn, including harnesses and the fixed concurrency cap. */
 export const SUBAGENT_SPAWN_TOOL_DESCRIPTION =
-  "Spawn a background subagent: a fully autonomous, headless agent with its own context window. You choose the harness it runs on: pi (in-process pi session, inherits this environment's tools and config) or codex (Codex CLI with workspace-write access, native live web search, and network-disabled sandbox commands). Fire-and-forget: this returns immediately with an id. The subagent's final output is queued back to you as a message when it settles, or collect it explicitly with subagent_wait. Children cannot orchestrate more agents/workflows or ask the user, and cannot see this conversation, so the prompt must be self-contained. Only use trusted working directories. Max 4 subagents can be running at once across all harnesses.";
+  "Spawn a background subagent with its own context window. Choose by task: pi for general coding and analysis; opencode with agent scout for read-only web fetching, search, and deep research; codex for browser debugging, testing, and fixes through Playwright MCP, or image asset generation through its imagegen skill. The OpenCode scout may delegate codebase inspection to its read-only explore subagent. Other children cannot spawn agents or workflows. Children cannot ask the user or see this conversation, so prompts must be self-contained. Fire-and-forget: this returns an id immediately, and the final output is queued back to you unless collected with subagent_wait. Use trusted working directories only. Max 4 outer subagents can run at once.";
 
 /** Adds background subagent delegation to the parent model's available-tools prompt. */
 export const SUBAGENT_SPAWN_PROMPT_SNIPPET =
-  "Spawn a background subagent on a chosen harness (pi or Codex; own context, normal tools) for a self-contained task";
+  "Delegate general work to Pi, web research to OpenCode scout, and browser or image work to Codex";
 
 /** Guides the parent model to delegate standalone tasks and avoid unnecessary blocking waits. */
 export const SUBAGENT_SPAWN_PROMPT_GUIDELINES = [
-  "Use subagent_spawn to delegate self-contained tasks that can run in the background; give it a complete, standalone prompt.",
-  "Pick the subagent harness deliberately: pi unless you have a reason to prefer Codex like when live web search is needed(e.g. the user asked for it, or the task suits that harness).",
-  "Use the Codex harness for work that requires native live web search. Codex sandbox commands can write inside the workspace but have network access disabled, so they cannot use curl, package downloads, or other direct network clients.",
-  "After subagent_spawn, keep working; results arrive automatically. Only call subagent_wait when you cannot proceed without the result.",
+  "Use subagent_spawn for self-contained background tasks. Include all context, paths, constraints, and expected output in the child prompt.",
+  "Use Pi for general coding, implementation or when no specialist route applies.",
+  "Route web fetching, search, and deep research to OpenCode.Defaults to scout agent .Tell scout to invoke its read-only explore subagent when it needs deeper codebase inspection.",
+  "Route browser reproduction, debugging, testing, and fixes to Codex, which has the Playwright MCP server and workspace write access.",
+  "Route raster image generation or editing for project assets to Codex and tell it to use the imagegen skill.",
+  "After spawning, keep working. Results arrive automatically, so call subagent_wait only when progress depends on the result.",
 ];
 
 /** Model-facing schema descriptions for subagent_spawn task and execution options. */
@@ -22,13 +24,15 @@ export const SUBAGENT_SPAWN_PARAMETER_DESCRIPTIONS = {
     "Task prompt for the subagent. Must be self-contained: include all needed context, file paths, and what to report back.",
   name: "Short human-readable name for this subagent, shown in listings and the UI",
   harness:
-    'Harness to run the subagent on: "pi" (in-process pi session; inherits this environment) or "codex" (Codex CLI). Choose deliberately per task.',
+    'Harness selection: "pi" for general coding and analysis, "opencode" for read-only web research through scout, or "codex" for browser work through Playwright MCP and image generation through imagegen.',
   workingDir:
     "Trusted working directory for the autonomous child (default: current working directory)",
+  agent:
+    'Configured OpenCode agent. Only valid with the OpenCode harness, which requires "scout" for orchestrated work.',
   model:
-    'Model hint, interpreted by the chosen harness (pi: "provider/model-id" or model id; codex: model slug). Omit for the harness default (pi inherits the current model).',
+    'Model hint interpreted by the chosen harness. Pi accepts "provider/model-id" or a model id, Codex accepts a model slug, and OpenCode accepts "provider/model-id". Omit for the harness default; Pi inherits the current model.',
   reasoningEffort:
-    "Reasoning effort on a shared scale; the harness maps it to its nearest native equivalent (pi thinking level or codex reasoning effort). Omit for the harness default (pi inherits the current level).",
+    "Reasoning effort on a shared scale. Pi uses a thinking level, Codex maps to a supported effort, and OpenCode uses a model variant. Omit for the harness default; Pi inherits the current level.",
 };
 
 /** Builds the subagent_spawn result that tells the parent model how to continue or inspect the child. */
@@ -36,11 +40,15 @@ export function buildSubagentSpawnResult(options: {
   id: string;
   title: string;
   harness: string;
+  agent?: string;
   modelLabel: string;
   cwd: string;
 }) {
+  const backend = options.agent
+    ? `${options.harness}/${options.agent}`
+    : options.harness;
   return (
-    `Spawned subagent ${options.id} "${options.title}" (${options.harness}: ${options.modelLabel}, ${options.cwd}).\n` +
+    `Spawned subagent ${options.id} "${options.title}" (${backend}: ${options.modelLabel}, ${options.cwd}).\n` +
     `It runs in the background. Its result will be delivered to you when it finishes, ` +
     `or use subagent_wait(ids: ["${options.id}"]) to block for it, subagent_cancel to stop it, subagent_check to peek, subagent_list to see all.`
   );

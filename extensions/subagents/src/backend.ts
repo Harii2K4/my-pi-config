@@ -1,10 +1,11 @@
 /**
- * The unified backend interface: one `SubagentBackend` per agent runtime
- * (Pi and Codex), both producing the same `SubagentSession` shape.
+ * The unified backend interface: one `SubagentBackend` per agent runtime, all
+ * producing the same `SubagentSession` shape.
  *
  * Implementations:
- * - pi: in-process `createAgentSession()` via the Pi SDK.
- * - codex: `codex app-server` child process speaking JSON-RPC over stdio.
+ * - Pi: in-process `createAgentSession()` via the Pi SDK.
+ * - Codex: `codex app-server` child process speaking JSON-RPC over stdio.
+ * - OpenCode: scoped `opencode run` processes streaming NDJSON events.
  */
 
 import type { Effect, Scope, Stream } from "effect";

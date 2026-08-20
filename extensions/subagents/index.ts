@@ -1,10 +1,10 @@
 /**
- * Subagents — spawn background subagents on Pi or Codex, unified behind a
- * single Effect service interface.
+ * Subagents — spawn background subagents on Pi, Codex, or OpenCode, unified
+ * behind a single Effect service interface.
  *
  * Tools (for the parent LLM):
- * - subagent_spawn: fire-and-forget spawn (prompt, title, agent, working_dir,
- *   model, reasoning_effort). Max 4 running at once across all backends.
+ * - subagent_spawn: fire-and-forget spawn (prompt, name, harness, agent,
+ *   working_dir, model, reasoning_effort). Max 4 running across all backends.
  * - subagent_wait: block until the listed subagents settle, return results.
  * - subagent_cancel: stop one or more running subagents.
  * - subagent_check: peek at a subagent's status and recent activity.
@@ -15,8 +15,8 @@
  *
  * Architecture: Effect v4 generators throughout (backends -> manager ->
  * runtime); this file is the async boundary where tool handlers run effects
- * against one shared ManagedRuntime. Both backends are real: Pi runs in-process
- * SDK sessions and Codex speaks JSON-RPC to a scoped `codex app-server` process.
+ * against one shared ManagedRuntime. Pi runs in-process SDK sessions, Codex
+ * speaks JSON-RPC to `codex app-server`, and OpenCode streams CLI NDJSON.
  */
 
 import * as fs from "node:fs";
@@ -95,6 +95,7 @@ function describeSubagent(snap: SubagentSnapshot) {
     snap.meta.reasoningEffort
       ? `effort ${snap.meta.reasoningEffort}`
       : undefined,
+    snap.meta.agentLabel ? `agent ${snap.meta.agentLabel}` : undefined,
     formatContextUtilization(snap.usage),
     formatElapsed(snap),
     snap.cwd,
@@ -287,6 +288,11 @@ export default function (pi: ExtensionAPI) {
           description: SUBAGENT_SPAWN_PARAMETER_DESCRIPTIONS.workingDir,
         }),
       ),
+      agent: Type.Optional(
+        Type.String({
+          description: SUBAGENT_SPAWN_PARAMETER_DESCRIPTIONS.agent,
+        }),
+      ),
       model: Type.Optional(
         Type.String({
           description: SUBAGENT_SPAWN_PARAMETER_DESCRIPTIONS.model,
@@ -301,6 +307,12 @@ export default function (pi: ExtensionAPI) {
     async execute(_toolCallId, params, signal, _onUpdate, ctx) {
       const manager = await getManager();
       const harness = params.harness;
+      const requestedAgent = params.agent?.trim();
+      if (requestedAgent && harness !== "opencode") {
+        throw new Error("agent is only supported by the OpenCode harness.");
+      }
+      const agent =
+        harness === "opencode" ? (requestedAgent ?? "scout") : undefined;
 
       const cwd = path.resolve(ctx.cwd, params.working_dir ?? ".");
       if (!fs.existsSync(cwd) || !fs.statSync(cwd).isDirectory()) {
@@ -315,6 +327,7 @@ export default function (pi: ExtensionAPI) {
           title,
           cwd,
           model: params.model,
+          agent,
           reasoningEffort: params.reasoning_effort,
           parent: {
             parentCwd: ctx.cwd,
@@ -341,6 +354,7 @@ export default function (pi: ExtensionAPI) {
               id: snap.id,
               title: snap.title,
               harness,
+              agent: snap.meta.agentLabel,
               modelLabel: snap.meta.modelLabel ?? "?",
               cwd,
             }),
@@ -351,6 +365,7 @@ export default function (pi: ExtensionAPI) {
           title: snap.title,
           cwd,
           harness,
+          agent: snap.meta.agentLabel,
           model: snap.meta.modelLabel,
           reasoningEffort: snap.meta.reasoningEffort,
         },

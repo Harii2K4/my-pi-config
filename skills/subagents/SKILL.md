@@ -1,57 +1,95 @@
 ---
 name: subagents
-description: invoke this skill when the user asks you to use subagents
+description: Use when the user asks to delegate work to subagents.
 ---
 
 # Subagents
 
-Each subagent is headless, has its own context window, cannot see the parent conversation, cannot ask the user, and cannot spawn subagents or workflows. Give every child a self-contained prompt with paths, constraints, and the expected report.
+Each outer subagent is headless and has its own context window. It cannot see the parent conversation or ask the user. Give it a self-contained prompt with the relevant paths, constraints, context, and expected output.
 
-## Pi Harness
+Use these routes:
 
-**Harness:** `pi`
-**Prompt nicknames:** “pi”, “pi agent”, “pi subagent”
-**Best default:** Use when the user does not request another harness. It inherits the parent model and thinking level when `model` or `reasoning_effort` is omitted.
+- Pi handles general coding, implementation, review, and analysis.
+- OpenCode `scout` handles web fetching, search, and deep research. It is read-only.
+- Codex handles browser debugging, browser testing, browser fixes, and raster image generation or editing.
 
-Do not use models from the Anthropic provider even if one appears in the model list.
+Do not substitute one specialist route for another. In particular, web research goes to OpenCode scout, not Codex. 
+Use these defaults unless the user specifies .
 
-Pi can use any model shown by `pi --list-models`. Prefer `provider/model-id`; a bare model id only works when unambiguous. Common picks in this environment:
+## Pi harness
+
+Use `harness: "pi"` when no specialist route applies. Pi inherits the parent model and thinking level when `model` or `reasoning_effort` is omitted.
+
+Do not use models from the Anthropic provider, even if one appears in the model list.
+
+Pi accepts models shown by `pi --list-models`. Prefer `provider/model-id`; a bare model ID works only when unambiguous.
 
 | Model                            | Recommended effort |
 | -------------------------------- | ------------------ |
-| inherited parent model (default) | inherited          |
+| inherited parent model           | inherited          |
 | `openai-codex/gpt-5.6-sol`       | `high`             |
 | `openai-codex/gpt-5.6-terra`     | `high`             |
 
-**Thinking budgets:** `off`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max`. These map directly to pi thinking levels.
+Pi thinking levels are `off`, `minimal`, `low`, `medium`, `high`, `xhigh`, and `max`.
 
-## Codex Harness
+## OpenCode harness
 
-**Harness:** `codex`
-**Prompt nicknames:** “codex”, “Codex CLI”, “codex agent”, “codex subagent”
-**Best default:** `gpt-5.6-sol` with `medium` effort for general coding work . Do not use anything other than sol unless the user specifically asks for it.
-**Ask User:**: if the task is complex for `medium` use the ask-user tool to ask the user to use `high` effort for sol.
+Scout is the default agent to use in opencode it is a read-only agent. Use `harness: "opencode"` with `agent: "scout"` for:
+
+- Web search and source gathering
+- Fetching and reading web pages
+- Multi-source or deep research
+- Read-only research that combines web sources with repository context
+
+Always select `scout`, unless the user specifically asks for another agent. 
+
+If the task requires codebase exploration, tell scout to invoke the read-only `explore` subagent with a focused question and the desired thoroughness. 
+
+Models use OpenCode's `provider/model-id` format.The shared reasoning effort is passed as an OpenCode model variant.
+If user specifices model and reasoning effort use that or else you can list the available models using `opencode models`. 
+Use `gpt-5.6-sol` with `medium` effort or `deepseek-v4-flash-free` on `high` by default , use free models when the research task isnt that complex.
+
+| Model                     | Recommended effort |
+| ---------------           | ------------------ |
+| `gpt-5.6-sol`             | `medium`           |
+| `gpt-5.6-terra`           | `high`             |
+| `gpt-5.6-luna`            | `high`             |
+| `deepseek-v4-flash-free`  | `high` or `max`    |
+
+Omit both model and reasoning effort to use the configured defaults.
+
+OpenCode must be installed and authenticated.
+
+## Codex harness
+
+Use `harness: "codex"` for browser-related development work. Codex has a Playwright MCP server, so route these tasks to it:
+
+- Reproduce browser or UI failures
+- Inspect pages, screenshots, console errors, requests, and DOM state
+- Test browser behavior and regressions
+- Fix browser-specific application issues and verify the result with Playwright
+
+Also use Codex for raster image generation or editing. Tell the child to use the `imagegen` skill and include the asset requirements and destination path. 
+
+Use `gpt-5.6-sol` with `medium` effort by default. Do not select another Codex model unless the user asks. If a complex task needs `high`, ask the user before spawning it. Never use `max` effort.
 
 | Model           | Recommended effort |
 | --------------- | ------------------ |
-| `gpt-5.6-sol`   | `medium`             |
+| `gpt-5.6-sol`   | `medium`           |
 | `gpt-5.6-terra` | `high`             |
 | `gpt-5.6-luna`  | `high`             |
 
-**Thinking budgets accepted by the extension:** `off`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max`. Codex maps these to the nearest effort supported by the selected model; `off`/`minimal` become `minimal`, while `max` becomes the highest extension-supported Codex effort.**Never Use Max**
 
-Requires the Codex CLI to be installed and authenticated.
+Codex must be installed and authenticated.
 
-**Execution policy:** Codex subagents run non-interactively with `approval_policy = "never"`, `sandbox_mode = "workspace-write"`, native `web_search = "live"`, and `allow_login_shell = false`. Route native web-search work to the Codex harness; do not tell it to use `curl`, package managers, or other shell networking.
+## Spawn and manage
 
-## Spawn and Manage
+Call `subagent_spawn` with a complete `prompt`, a short `name`, the chosen `harness`, and optional `working_dir`, `agent`, `model`, and `reasoning_effort`. At most four outer subagents run concurrently.
 
-Call `subagent_spawn` with a complete `prompt`, short `name`, chosen `harness`, and optional `working_dir`, `model`, and `reasoning_effort`. At most four subagents run concurrently.
+- `subagent_check({ id })` peeks without blocking.
+- `subagent_list()` lists all runs.
+- `subagent_wait({ ids })` blocks until the selected runs settle.
+- `subagent_cancel({ ids })` stops runs while preserving partial transcripts.
+- `/subagents` opens the dashboard for inspection or takeover.
 
-- `subagent_check({ id })`: peek without blocking.
-- `subagent_list()`: list all runs.
-- `subagent_wait({ ids })`: block only when results are required to proceed.
-- `subagent_cancel({ ids })`: stop runs while preserving partial transcripts.
-- `/subagents`: inspect or take over a run interactively.
-
-Results return automatically. After spawning, continue useful parent work instead of immediately waiting.
+Results return automatically. Keep working after a spawn unless the next step depends on its result.
