@@ -6,6 +6,7 @@
  * - Pi: in-process `createAgentSession()` via the Pi SDK.
  * - Codex: `codex app-server` child process speaking JSON-RPC over stdio.
  * - OpenCode: scoped `opencode run` processes streaming NDJSON events.
+ * - Claude Code: scoped `claude --print` processes, resumed between turns.
  */
 
 import type { Effect, Scope, Stream } from "effect";

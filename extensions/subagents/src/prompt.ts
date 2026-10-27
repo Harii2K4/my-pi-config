@@ -2,16 +2,16 @@
 
 /** Describes subagent_spawn, including harnesses and the fixed concurrency cap. */
 export const SUBAGENT_SPAWN_TOOL_DESCRIPTION =
-  "Spawn a background subagent with its own context window. Choose by task: pi for general coding and analysis; opencode with agent scout for read-only web fetching, search, and deep research; codex for browser debugging, testing, and fixes through Playwright MCP, or image asset generation through its imagegen skill. The OpenCode scout may delegate codebase inspection to its read-only explore subagent. Other children cannot spawn agents or workflows. Children cannot ask the user or see this conversation, so prompts must be self-contained. Fire-and-forget: this returns an id immediately, and the final output is queued back to you unless collected with subagent_wait. Use trusted working directories only. Max 4 outer subagents can run at once.";
+  "Spawn a background subagent with its own context window. Choose by task: pi for general coding and analysis; claude for coding, review, and analysis through Claude Code when requested; opencode with agent scout for read-only web fetching, search, and deep research; codex for browser debugging, testing, and fixes through Playwright MCP, or image asset generation through its imagegen skill. The OpenCode scout may delegate codebase inspection to its read-only explore subagent. Other children cannot spawn agents or workflows. Children cannot ask the user or see this conversation, so prompts must be self-contained. Fire-and-forget: this returns an id immediately, and the final output is queued back to you unless collected with subagent_wait. Use trusted working directories only. Max 4 outer subagents can run at once.";
 
 /** Adds background subagent delegation to the parent model's available-tools prompt. */
 export const SUBAGENT_SPAWN_PROMPT_SNIPPET =
-  "Delegate general work to Pi, web research to OpenCode scout, and browser or image work to Codex";
+  "Delegate general work to Pi or Claude Code, web research to OpenCode scout, and browser or image work to Codex";
 
 /** Guides the parent model to delegate standalone tasks and avoid unnecessary blocking waits. */
 export const SUBAGENT_SPAWN_PROMPT_GUIDELINES = [
   "Use subagent_spawn for self-contained background tasks. Include all context, paths, constraints, and expected output in the child prompt.",
-  "Use Pi for general coding, implementation or when no specialist route applies.",
+  "Use Pi for general coding, implementation or when no specialist route applies. Use harness claude when the user requests Claude Code; it supports coding, review, and analysis with the installed Claude CLI.",
   "Route web fetching, search, and deep research to OpenCode.Defaults to scout agent .Tell scout to invoke its read-only explore subagent when it needs deeper codebase inspection.",
   "Route browser reproduction, debugging, testing, and fixes to Codex, which has the Playwright MCP server and workspace write access.",
   "Route raster image generation or editing for project assets to Codex and tell it to use the imagegen skill.",
@@ -24,15 +24,15 @@ export const SUBAGENT_SPAWN_PARAMETER_DESCRIPTIONS = {
     "Task prompt for the subagent. Must be self-contained: include all needed context, file paths, and what to report back.",
   name: "Short human-readable name for this subagent, shown in listings and the UI",
   harness:
-    'Harness selection: "pi" for general coding and analysis, "opencode" for read-only web research through scout, or "codex" for browser work through Playwright MCP and image generation through imagegen.',
+    'Harness selection: "pi" for general coding and analysis, "claude" for coding, review, and analysis through Claude Code, "opencode" for read-only web research through scout, or "codex" for browser work through Playwright MCP and image generation through imagegen.',
   workingDir:
     "Trusted working directory for the autonomous child (default: current working directory)",
   agent:
     'Configured OpenCode agent. Only valid with the OpenCode harness, which requires "scout" for orchestrated work.',
   model:
-    'Model hint interpreted by the chosen harness. Pi accepts "provider/model-id" or a model id, Codex accepts a model slug, and OpenCode accepts "provider/model-id". Omit for the harness default; Pi inherits the current model.',
+    'Model hint interpreted by the chosen harness. Pi accepts "provider/model-id" or a model id, Codex accepts a model slug, OpenCode accepts "provider/model-id", and Claude Code accepts an alias such as "sonnet" or "opus", or a full model id. Omit for the harness default; Pi inherits the current model.',
   reasoningEffort:
-    "Reasoning effort on a shared scale. Pi uses a thinking level, Codex maps to a supported effort, and OpenCode uses a model variant. Omit for the harness default; Pi inherits the current level.",
+    "Reasoning effort on a shared scale. Pi uses a thinking level, Codex maps to a supported effort, OpenCode uses a model variant, and Claude Code maps off/minimal to low and passes low/medium/high/xhigh/max through. Omit for the harness default; Pi inherits the current level.",
 };
 
 /** Builds the subagent_spawn result that tells the parent model how to continue or inspect the child. */

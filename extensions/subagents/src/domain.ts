@@ -3,14 +3,14 @@
  *
  * Everything downstream of a backend (manager, tools, UI) speaks only these
  * types. Backends translate their native streams (Pi session events, Codex
- * app-server notifications, and OpenCode NDJSON events) into the normalized
+ * app-server notifications, and OpenCode/Claude Code NDJSON events) into the normalized
  * `SubagentEvent` union.
  */
 
 import type { ModelRegistry } from "@earendil-works/pi-coding-agent";
 import { Data } from "effect";
 
-export const BACKEND_NAMES = ["pi", "codex", "opencode"] as const;
+export const BACKEND_NAMES = ["pi", "codex", "opencode", "claude"] as const;
 export type BackendName = (typeof BACKEND_NAMES)[number];
 
 /** Who initiated the session. User asides stay out of model-facing tooling. */
@@ -19,7 +19,8 @@ export type SubagentOrigin = "model" | "btw";
 /**
  * Shared reasoning-effort scale (pi's thinking levels). Each backend maps a
  * value to its nearest native equivalent: Pi uses it directly, Codex maps it
- * to a supported effort, and OpenCode passes it as a model variant. Omitted =
+ * to a supported effort, OpenCode passes it as a model variant, and Claude Code
+ * maps off/minimal to low and passes other levels through. Omitted =
  * backend default (Pi inherits the parent level).
  */
 export const REASONING_EFFORTS = [
@@ -55,7 +56,8 @@ export interface SpawnTask {
   /**
    * Generic model hint, interpreted per backend:
    * Pi: "provider/model-id" or bare model id; Codex: model slug;
-   * OpenCode: "provider/model-id". Omitted = backend default / inherit.
+   * OpenCode: "provider/model-id"; Claude Code: alias or full model id.
+   * Omitted = backend default / inherit.
    */
   readonly model?: string;
   /** Configured native agent name. Currently supported by OpenCode only. */

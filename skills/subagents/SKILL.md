@@ -7,56 +7,27 @@ description: Use when the user asks to delegate work to subagents.
 
 Each outer subagent is headless and has its own context window. It cannot see the parent conversation or ask the user. Give it a self-contained prompt with the relevant paths, constraints, context, and expected output.
 
-Use these routes:
-
-- Pi handles general coding, implementation, review, and analysis.
-- OpenCode `scout` handles web fetching, search, and deep research. It is read-only.
-- Codex handles browser debugging, browser testing, browser fixes, and raster image generation or editing.
-
-Do not substitute one specialist route for another. In particular, web research goes to OpenCode scout, not Codex.
-Use these defaults unless the user specifies .
-
 ## Pi harness
 
 Use `harness: "pi"` when no specialist route applies. Pi inherits the parent model and thinking level when `model` or `reasoning_effort` is omitted.
-
-Do not use models from the Anthropic provider, even if one appears in the model list.
+Use the parent thread model unless specified by user to use a specific model
 
 Pi accepts models shown by `pi --list-models`. Prefer `provider/model-id`; a bare model ID works only when unambiguous.
 
 | Model                            | Recommended effort |
 | -------------------------------- | ------------------ |
 | inherited parent model           | inherited          |
-| `openai-codex/gpt-5.6-sol`       | `high`             |
-| `openai-codex/gpt-5.6-terra`     | `high`             |
 
 Pi thinking levels are `off`, `minimal`, `low`, `medium`, `high`, `xhigh`, and `max`.
 
 ## OpenCode harness
 
-Scout is the default agent to use in opencode it is a read-only agent. Use `harness: "opencode"` with `agent: "scout"` for:
-
-- Web search and source gathering
-- Fetching and reading web pages
-- Multi-source or deep research
-- Read-only research that combines web sources with repository context
-
-Always select `scout`, unless the user specifically asks for another agent.
-
-If the task requires codebase exploration, tell scout to invoke the read-only `explore` subagent with a focused question and the desired thoroughness.
-
+Scout is the default agent to use in opencode it is a read-only agent. Use `harness: "opencode"` with `agent: "scout"` for when the user asks for websearch
 Models use OpenCode's `provider/model-id` format.The shared reasoning effort is passed as an OpenCode model variant.
 If user specifices model and reasoning effort use that or else you can list the available models using `opencode models`.
-Use `gpt-5.6-sol` with `medium` effort or `deepseek-v4-flash-free` on `high` by default , use free models when the research task isnt that complex.
-
-| Model                     | Recommended effort |
-| ---------------           | ------------------ |
-| `gpt-5.6-sol`             | `medium`           |
-| `gpt-5.6-terra`           | `high`             |
-| `gpt-5.6-luna`            | `high`             |
-| `deepseek-v4-flash-free`  | `high` or `max`    |
 
 Omit both model and reasoning effort to use the configured defaults.
+**Prefer the use the default model** in the harness
 
 OpenCode must be installed and authenticated.
 
@@ -70,19 +41,20 @@ Use `harness: "codex"` for browser-related development work. Codex has a Playwri
 - Fix browser-specific application issues and verify the result with Playwright
 
 Also use Codex for raster image generation or editing. Tell the child to use the `imagegen` skill and include the asset requirements and destination path.
-
-Use `gpt-5.6-sol` with `medium` effort by default. Do not select another Codex model unless the user asks. If a complex task needs `high`, ask the user before spawning it. Never use `max` effort.
-
-| Model           | Recommended effort |
-| --------------- | ------------------ |
-| `gpt-5.6-sol`   | `medium`           |
-| `gpt-5.6-terra` | `high`             |
-| `gpt-5.6-luna`  | `high`             |
-
-
 Spawn codex with `-sandbox workspace-write` and `--ask-for-approval never`
 
 Codex must be installed and authenticated.
+
+## Claude Code harness
+
+Use `harness: "claude"` to run the installed Claude Code CLI. This is separate from selecting an Anthropic provider model in the Pi harness.
+
+- Omit `model` to use Claude Code's configured default, or pass an alias such as `sonnet` or `opus`, or a full Claude model ID.
+- Omit `reasoning_effort` for the native default. `off` and `minimal` map to `low`; `low`, `medium`, `high`, `xhigh`, and `max` pass through. Model support may vary.
+- Do not pass `agent`; that option remains OpenCode-only.
+- Runs use headless print mode with automatic edit approval and no interactive permission prompts. Commands that need approval are denied unless the native permission configuration already allows them. Permission bypass is not enabled.
+- Built-in delegation and user-question tools are disabled. Provide a complete prompt and do not ask the child to spawn more agents.
+- Follow-ups through `/subagents` resume the same native session. Messages sent while busy queue for the next turn.
 
 ## Spawn and manage
 

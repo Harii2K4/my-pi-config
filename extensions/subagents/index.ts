@@ -1,5 +1,5 @@
 /**
- * Subagents — spawn background subagents on Pi, Codex, or OpenCode, unified
+ * Subagents — spawn background subagents on Pi, Codex, OpenCode, or Claude Code, unified
  * behind a single Effect service interface.
  *
  * Tools (for the parent LLM):
@@ -16,7 +16,7 @@
  * Architecture: Effect v4 generators throughout (backends -> manager ->
  * runtime); this file is the async boundary where tool handlers run effects
  * against one shared ManagedRuntime. Pi runs in-process SDK sessions, Codex
- * speaks JSON-RPC to `codex app-server`, and OpenCode streams CLI NDJSON.
+ * speaks JSON-RPC to `codex app-server`, and OpenCode/Claude Code stream CLI NDJSON.
  */
 
 import * as fs from "node:fs";
