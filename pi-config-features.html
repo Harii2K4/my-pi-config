@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>pi config — feature inventory</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --panel-2: #1c2129;
+    --border: #2d333b;
+    --text: #d6d3cd;
+    --muted: #8b949e;
+    --accent: #7ee787;
+    --accent-2: #79c0ff;
+    --warn: #ffa657;
+    --code: #e3b341;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.65 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  }
+  .wrap { max-width: 62rem; margin: 0 auto; padding: 0 1.25rem 4rem; }
+  header { padding: 2.5rem 0 1.5rem; border-bottom: 1px solid var(--border); }
+  h1 { margin: 0 0 .35rem; font-size: 1.7rem; letter-spacing: -0.02em; }
+  header p { margin: 0; color: var(--muted); }
+  code, .mono { font-family: ui-monospace, "JetBrains Mono", "Fira Code", monospace; }
+  code { color: var(--code); font-size: .9em; }
+  a { color: var(--accent-2); }
+  a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; border-radius: 2px; }
+
+  nav#toc {
+    position: sticky; top: 0; z-index: 10;
+    background: var(--bg); border-bottom: 1px solid var(--border);
+    padding: .6rem 0; margin-bottom: 2rem;
+    display: flex; flex-wrap: wrap; gap: .3rem 1rem;
+  }
+  nav#toc a { color: var(--muted); text-decoration: none; font-size: .88rem; }
+  nav#toc a:hover { color: var(--accent); }
+
+  section { margin-bottom: 3rem; }
+  h2 {
+    font-size: 1.15rem; text-transform: uppercase; letter-spacing: .08em;
+    color: var(--accent); border-bottom: 1px solid var(--border);
+    padding-bottom: .4rem; margin: 0 0 1.1rem;
+  }
+  h3 { font-size: 1rem; margin: 1.4rem 0 .5rem; }
+
+  .kv { display: grid; grid-template-columns: max-content 1fr; gap: .3rem 1.4rem; margin: 0; }
+  .kv dt { color: var(--muted); }
+  .kv dd { margin: 0; }
+
+  table { width: 100%; border-collapse: collapse; font-size: .93rem; }
+  th { text-align: left; color: var(--muted); font-weight: 600; font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; }
+  th, td { padding: .55rem .6rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  td:first-child { white-space: nowrap; }
+
+  .ext { border: 1px solid var(--border); border-radius: 6px; background: var(--panel); margin-bottom: .8rem; }
+  .ext > summary {
+    cursor: pointer; padding: .7rem .9rem; display: flex; gap: .8rem; align-items: baseline;
+    font-family: ui-monospace, monospace; font-size: .95rem; list-style: none;
+  }
+  .ext > summary::-webkit-details-marker { display: none; }
+  .ext > summary::before { content: "+"; color: var(--accent); width: 1ch; flex: none; }
+  .ext[open] > summary::before { content: "−"; }
+  .ext[open] > summary { border-bottom: 1px solid var(--border); }
+  .ext .body { padding: .7rem .9rem .9rem; font-size: .93rem; color: var(--text); }
+  .ext .name { font-weight: 700; color: var(--accent-2); }
+  .ext .tag {
+    margin-left: auto; flex: none; font-size: .68rem; text-transform: uppercase; letter-spacing: .07em;
+    color: var(--muted); border: 1px solid var(--border); border-radius: 3px; padding: .1rem .45rem;
+  }
+  .ext .tag.priv { color: var(--warn); border-color: var(--warn); }
+  .ext p { margin: 0 0 .5rem; }
+  .ext p:last-child { margin-bottom: 0; }
+  .file { color: var(--muted); font-size: .8rem; }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: .8rem; }
+  .card { border: 1px solid var(--border); border-radius: 6px; background: var(--panel); padding: .8rem .95rem; }
+  .card h3 { margin: 0 0 .3rem; font-size: .95rem; }
+  .card p { margin: 0; color: var(--muted); font-size: .88rem; }
+
+  .note {
+    border-left: 3px solid var(--warn); background: var(--panel-2);
+    padding: .6rem .9rem; border-radius: 0 4px 4px 0; font-size: .9rem; margin-top: 1.2rem;
+  }
+
+  @media (max-width: 40rem) {
+    .kv { grid-template-columns: 1fr; }
+    .kv dt { margin-top: .4rem; }
+    .ext > summary { flex-wrap: wrap; }
+    .ext .tag { margin-left: 0; }
+  }
+  @media print {
+    :root { --bg: #fff; --panel: #fff; --text: #111; --muted: #555; --border: #ccc; --accent: #0a5c1f; --accent-2: #0a4c8c; --code: #7a4a00; --warn: #8a4a00; }
+    body { color: var(--text); }
+    nav#toc { display: none; }
+    .ext { break-inside: avoid; }
+    .ext .body { display: block; }
+    a { color: inherit; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>pi agent config — feature inventory</h1>
+  <p><code>~/.pi/agent</code> · audited 28 Aug · every extension, skill, theme and setting currently installed</p>
+</header>
+
+<nav id="toc" aria-label="Contents">
+  <a href="#settings">Settings</a>
+  <a href="#extensions">Extensions</a>
+  <a href="#skills">Skills</a>
+  <a href="#prompts">Prompt templates</a>
+  <a href="#themes">Themes</a>
+  <a href="#providers">Models &amp; providers</a>
+  <a href="#misc">Housekeeping</a>
+</nav>
+
+<section id="settings">
+  <h2>Settings</h2>
+  <dl class="kv">
+    <dt>Theme</dt><dd><code>terminal-colors</code> (custom, see <a href="#themes">Themes</a>)</dd>
+    <dt>Default provider</dt><dd><code>openai-codex</code></dd>
+    <dt>Default model</dt><dd><code>gpt-5.6-sol</code>, thinking level <code>medium</code></dd>
+    <dt>Trusted directories</dt><dd><code>~/Git/pi-setup</code> and <code>~/personal/dev/pokemon-emerald</code> (trust.json)</dd>
+  </dl>
+</section>
+
+<section id="extensions">
+  <h2>Extensions</h2>
+  <p style="color:var(--muted);font-size:.93rem;margin-top:0">15 extensions loaded. Tagged <span class="ext" style="all:unset"><span class="tag priv">privacy</span></span> items change how file contents reach the model.</p>
+
+  <details class="ext" open>
+    <summary><span class="name">pi-cloak</span> <span class="tag priv">privacy</span></summary>
+    <div class="body">
+      <p>Redacts secrets before they ever reach the model when files are read. Rule-driven via <code>cloak.json</code>: values after <code>=</code> in <code>*.env*</code> and <code>*.vars*</code> files, <code>apiKey</code> in opencode configs, <code>token</code> in <code>config.toml</code>, and all credential keys (<code>token</code>, <code>accessToken</code>, <code>apiKey</code>, <code>password</code>, …) in any <code>auth.json</code>. Cloaked with <code>*</code>, all patterns tried per file.</p>
+      <span class="file">extensions/pi-cloak/index.ts · cloak.json</span>
+    </div>
+  </details>
+
+  <details class="ext">
+    <summary><span class="name">subagents</span> <span class="tag">tooling</span></summary>
+    <div class="body">
+      <p>Delegates work to isolated child agents: <strong>pi</strong> for coding tasks, <strong>opencode</strong> (scout) for read-only web research, <strong>codex</strong> for browser work via Playwright and image generation. Includes spawn/wait/check/cancel lifecycle, result delivery back to the parent session, and a takeover mode.</p>
+      <span class="file">extensions/subagents/ · shared/child-session.ts</span>
+    </div>
+  </details>
+
+  <details class="ext">
+    <summary><span class="name">workflows</span> <span class="tag">tooling</span></summary>
+    <div class="body">
+      <p>Multi-agent orchestration from an inline JS script: <code>phase()</code>, <code>agent()</code> with structured-output schemas, <code>parallel()</code> fan-out capped at 4, sandboxed script execution and artifact storage under <code>workflows/</code> (two runs on disk).</p>
+      <span class="file">extensions/workflows/</span>
+    </div>
+  </details>
+
+  <details class="ext">
+    <summary><span class="name">background-terminals</span> <span class="tag">tooling</span></summary>
+    <div class="body">
+      <p>Long-lived shell processes (dev servers, watchers) that run while the agent keeps working: start, status peek, list via <code>/ps</code>, and kill — with output capture and result delivery on exit. Well tested (manager, output, ps, result-delivery suites).</p>
+      <span class="file">extensions/background-terminals/</span>
+    </div>
+  </details>
+
+  <details class="ext">
+    <summary><span class="name">ask-user</span> <span class="tag">tooling</span></summary>
+    <div class="body">
+      <p>Gives the model a multiple-choice question tool: 2–5 options, automatic free-form answer, dismissible, one question per call. Includes the prompt-engineering snippets that steer the model to prefer it over plain-text questions.</p>
+      <span class="file">extensions/ask-user/</span>
+    </div>
+  </details>
+
+  <details class="ext">
+    <summary><span class="name">file-search + disable-builtin-search</span> <span class="tag">tooling</span></summary>
+    <div class="body">
+      <p>A custom file/content search stack that replaces the built-in <code>grep</code> and <code>find</code> tools (which are explicitly disabled).</p>
+      <span class="file">extensions/file-search/ · disable-builtin-search.ts</span>
+    </div>
+  </details>
+
+  <details class="ext">
+    <summary><span class="name">model-info</span> <span class="tag">ui</span></summary>
+    <div class="body">
+      <p>Live dashboard showing the active model, estimated context-window usage (tokens estimated from characters), and accumulated session cost, refreshed ~5×/second.</p>
+      <span class="file">extensions/model-info/index.ts</span>
+    </div>
+  </details>
+
+  <details class="ext">
+    <summary><span class="name">git-info</span> <span class="tag">ui</span></summary>
+    <div class="body">
+      <p>Git status surfaced in the UI with a refresh coordinator and a changed-files view, so branch/dirty state is visible without asking.</p>
+      <span class="file">extensions/git-info/</span>
+    </div>
+  </details>
+
+  <details class="ext">
+    <summary><span class="name">ui-customization</span> <span class="tag">ui</span></summary>
+    <div class="body">
+      <p>Custom footer rendering that composes the git-info and model-info dashboards, with hyperlinks, width-aware truncation, and a startup hook.</p>
+      <span class="file">extensions/ui-customization/ · shared/dashboard-state.ts</span>
+    </div>
+  </details>
+
+  <details class="ext">
+    <summary><span class="name">copy-all</span> <span class="tag">utility</span></summary>
+    <div class="body">
+      <p>Copies the whole conversation (text blocks joined, images noted as <code>[image]</code>) to the clipboard.</p>
+      <span class="file">extensions/copy-all/index.ts</span>
+    </div>
+  </details>
+
+  <details class="ext">
+    <summary><span class="name">diffs</span> <span class="tag">utility</span></summary>
+    <div class="body">
+      <p>Registers a <code>/diff</code> command for viewing changes from inside the session.</p>
+      <span class="file">extensions/diffs.ts</span>
+    </div>
+  </details>
+
+  <details class="ext">
+    <summary><span class="name">zsh-completions</span> <span class="tag">utility</span></summary>
+    <div class="body">
+      <p>Shells out to zsh to give the agent access to your real shell aliases, functions and completions-aware command execution.</p>
+      <span class="file">extensions/zsh-completions.ts</span>
+    </div>
+  </details>
+
+  <details class="ext">
+    <summary><span class="name">herdr-agent-state</span> <span class="tag">integration</span></summary>
+    <div class="body">
+      <p>Auto-managed integration (v6) installed by <strong>herdr</strong>: talks to a local socket/pipe to report pane and agent state when pi runs inside a herdr-managed pane. Do not edit — reinstalling overwrites it.</p>
+      <span class="file">extensions/herdr-agent-state.ts</span>
+    </div>
+  </details>
+
+  <details class="ext">
+    <summary><span class="name">pi-skill-toggle</span> <span class="tag">utility</span></summary>
+    <div class="body">
+      <p>Turn individual skills on/off from the session instead of moving files around.</p>
+      <span class="file">extensions/pi-skill-toggle/</span>
+    </div>
+  </details>
+
+  <details class="ext">
+    <summary><span class="name">shared</span> <span class="tag">library</span></summary>
+    <div class="body">
+      <p>Common code for the above: dashboard state channels, context-utilization math, tool-call timeouts, child-session plumbing.</p>
+      <span class="file">extensions/shared/</span>
+    </div>
+  </details>
+</section>
+
+<section id="skills">
+  <h2>Skills</h2>
+  <div class="cards">
+    <div class="card"><h3>background-terminals</h3><p>When and how to run long-lived commands in background terminals.</p></div>
+    <div class="card"><h3>blast-radius</h3><p>Finds what a change could break elsewhere and proves safety by running real code.</p></div>
+    <div class="card"><h3>bro</h3><p>Restates the last message in plain human language, no jargon.</p></div>
+    <div class="card"><h3>git-worktrees</h3><p>Manages parallel checkouts with the <code>wt</code> CLI.</p></div>
+    <div class="card"><h3>grill-me</h3><p>Relentlessly stress-tests a plan, decision, or idea on request.</p></div>
+    <div class="card"><h3>html-it</h3><p>Answers with polished self-contained HTML documents instead of long Markdown.</p></div>
+    <div class="card"><h3>subagents</h3><p>How to delegate work to subagents.</p></div>
+    <div class="card"><h3>unslop</h3><p>Strips AI-tell phrasing from any writing; always applies.</p></div>
+    <div class="card"><h3>workflows</h3><p>Multi-agent orchestration, triggered by "ultracode" or workflow requests.</p></div>
+  </div>
+</section>
+
+<section id="prompts">
+  <h2>Prompt templates</h2>
+  <table>
+    <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><code>/codex-review</code></td>
+        <td>Starts a <code>codex review</code> in a background terminal. Takes <code>uncommitted</code> (default), <code>commit &lt;sha&gt;</code>, or <code>base &lt;branch&gt;</code> as target, plus an optional focus/title. Progress shows under <code>/ps</code>.</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="themes">
+  <h2>Themes</h2>
+  <table>
+    <thead><tr><th>Theme</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td><code>terminal-colors.json</code></td><td><strong>Active</strong> — the look of this page follows it</td></tr>
+      <tr><td><code>tokyonight.json</code></td><td>Available</td></tr>
+      <tr><td><code>kanagawa-dragon.json</code></td><td>Available</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="providers">
+  <h2>Models &amp; providers</h2>
+  <p style="margin-top:0">The model store has four configured providers:</p>
+  <div class="cards">
+    <div class="card"><h3>openai-codex</h3><p>Default provider — Codex Responses API via ChatGPT backend, reasoning models with thinking-level mapping.</p></div>
+    <div class="card"><h3>anthropic</h3><p>Claude models.</p></div>
+    <div class="card"><h3>opencode</h3><p>Provider used for the OpenCode scout subagents.</p></div>
+    <div class="card"><h3>openrouter</h3><p>Aggregated access to many third-party models.</p></div>
+  </div>
+</section>
+
+<section id="misc">
+  <h2>Housekeeping</h2>
+  <dl class="kv">
+    <dt>Version control</dt><dd>The entire config directory is a git repo — extensions, skills and settings are tracked and revertible.</dd>
+    <dt>Sessions</dt><dd>Session history stored per-project (nvim, hypr, matugen, opencode configs, home, …).</dd>
+    <dt>Workflows</dt><dd>Two orchestration runs saved with their artifacts.</dd>
+    <dt>.gitignore</dt><dd>Keeps secrets and volatile stores (auth, model store) out of the repo.</dd>
+  </dl>
+  <div class="note">
+    <strong>Privacy note:</strong> the cloak extension masks secrets on file reads, but <code>auth.json</code> and <code>models-store.json</code> still contain live credentials on disk. Both are gitignored — keep it that way if this directory is ever pushed anywhere.
+  </div>
+</section>
+
+</div>
+</body>
+</html>

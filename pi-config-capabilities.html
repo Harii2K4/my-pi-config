@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Pi configuration capability report</title>
+<style>
+:root{--bg:#11110f;--paper:#171713;--ink:#ece8dc;--muted:#aaa596;--line:#3a3932;--accent:#67c6b3;--warn:#e3b65c;--danger:#e1786d;--code:#0c0d0b;--max:1180px;font:16px/1.55 ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink)}a{color:var(--accent)}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--warn);outline-offset:3px}code,pre,.mono{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}code{color:#b9e6dc}header{border-bottom:1px solid var(--line);padding:4rem max(1.25rem,calc((100vw - var(--max))/2)) 2.25rem}.eyebrow{font:700 .75rem/1.2 ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}h1{font-size:clamp(2.25rem,6vw,5.6rem);line-height:.95;letter-spacing:-.055em;max-width:980px;margin:.45rem 0 1.25rem}header p{max-width:760px;color:var(--muted);font-size:1.08rem}.stamp{display:flex;gap:1rem;flex-wrap:wrap;margin-top:1.5rem;font:600 .8rem ui-monospace,monospace;color:var(--muted)}.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:3.5rem;max-width:var(--max);margin:auto;padding:2.5rem 1.25rem 6rem}nav{position:sticky;top:1rem;align-self:start;border-top:2px solid var(--ink);padding-top:.85rem}nav a{display:block;color:var(--muted);text-decoration:none;padding:.35rem 0}nav a:hover{color:var(--ink)}main{min-width:0}section{padding:0 0 3.5rem;scroll-margin-top:1rem;border-bottom:1px solid var(--line);margin-bottom:3.5rem}h2{font-size:clamp(1.65rem,3vw,2.6rem);letter-spacing:-.03em;margin:0 0 1.2rem}h3{font-size:1.1rem;margin:2rem 0 .65rem}.lede{font-size:1.18rem;max-width:760px}.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line);margin:1.5rem 0}.fact{padding:1.15rem;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}.fact b{display:block;font-size:1.65rem;line-height:1.1}.fact span{color:var(--muted);font-size:.84rem}.note,.risk{padding:1rem 1.1rem;border-left:3px solid var(--accent);background:var(--paper);margin:1.2rem 0}.risk{border-color:var(--danger)}.warn{border-color:var(--warn)}table{width:100%;border-collapse:collapse;margin:1rem 0 1.5rem;font-size:.92rem}th,td{text-align:left;vertical-align:top;padding:.72rem .65rem;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:.73rem;text-transform:uppercase;letter-spacing:.08em}td:first-child{font-family:ui-monospace,monospace;color:#b9e6dc;white-space:nowrap}.status{font:700 .7rem ui-monospace,monospace;text-transform:uppercase;letter-spacing:.06em;padding:.18rem .42rem;border:1px solid currentColor}.on{color:var(--accent)}.off{color:var(--muted)}.manual{color:var(--warn)}ul{padding-left:1.2rem}.flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:stretch;gap:.55rem;margin:1.5rem 0}.flow div{border:1px solid var(--line);padding:1rem;background:var(--paper)}.flow i{align-self:center;color:var(--accent);font-style:normal}.promptbar{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin:1rem 0 .5rem}.promptbar p{margin:0;color:var(--muted)}button{border:1px solid var(--accent);background:transparent;color:var(--accent);font:700 .82rem ui-monospace,monospace;padding:.65rem .85rem;cursor:pointer}button:hover{background:var(--accent);color:var(--bg)}pre{max-height:72vh;overflow:auto;background:var(--code);border:1px solid var(--line);padding:1.1rem;font-size:.78rem;line-height:1.5;white-space:pre-wrap;word-break:break-word}details{border-top:1px solid var(--line);padding:.8rem 0}summary{cursor:pointer;font-weight:700}.small{font-size:.86rem;color:var(--muted)}footer{max-width:var(--max);margin:auto;padding:0 1.25rem 3rem;color:var(--muted);font-size:.84rem}.pillrow{display:flex;flex-wrap:wrap;gap:.45rem}.pill{border:1px solid var(--line);padding:.28rem .5rem;font:700 .75rem ui-monospace,monospace;color:var(--muted)}@media(max-width:820px){header{padding-top:2.5rem}.layout{display:block}nav{position:static;margin-bottom:3rem;columns:2}.facts{grid-template-columns:1fr 1fr}.flow{grid-template-columns:1fr}.flow i{transform:rotate(90deg);justify-self:center}table{display:block;overflow-x:auto}.promptbar{align-items:flex-start;flex-direction:column}}@media(max-width:520px){.facts{grid-template-columns:1fr}nav{columns:1}h1{font-size:2.7rem}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}@media print{:root{--bg:#fff;--paper:#fff;--ink:#111;--muted:#555;--line:#bbb;--accent:#075f54;--warn:#7a5400;--danger:#8c1d18;--code:#f5f5f2}nav,button{display:none}.layout{display:block;max-width:none;padding:1rem}header{padding:1rem 1rem 2rem}section{break-inside:auto}pre{max-height:none;white-space:pre-wrap;font-size:7pt}.fact,table,details{break-inside:avoid}a{color:inherit;text-decoration:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">Runtime audit / Pi 0.84.1</div>
+  <h1>Your Pi is no longer minimal.</h1>
+  <p>It is a coding agent with unrestricted local shell and file access, background processes, three subagent backends, a sandboxed multi-agent workflow runner, Git-aware UI, secret masking on file reads, and custom search. This report records what is active now and the exact Pi-generated system prompt.</p>
+  <div class="stamp"><span>cwd /home/zoraonice/.pi/agent</span><span>captured 2026-08-20</span><span>source live RPC runtime + config files</span></div>
+</header>
+<div class="layout">
+<nav aria-label="Report sections">
+  <a href="#snapshot">Snapshot</a>
+  <a href="#prompt-build">Prompt construction</a>
+  <a href="#tools">Tools</a>
+  <a href="#extensions">Extensions</a>
+  <a href="#commands">Commands</a>
+  <a href="#skills">Skills</a>
+  <a href="#models">Models and runtime</a>
+  <a href="#ui">Interface and Git</a>
+  <a href="#security">Security boundaries</a>
+  <a href="#absent">What is absent</a>
+  <a href="#prompt">Exact system prompt</a>
+</nav>
+<main>
+<section id="snapshot">
+  <h2>Snapshot</h2>
+  <p class="lede">The active runtime exposes 18 model-callable tools. Four are Pi built-ins, fourteen are extension tools. The stock <code>grep</code>, <code>find</code>, and <code>ls</code> tools are deliberately inactive and replaced in practice by <code>rg</code>, <code>fd</code>, and shell commands.</p>
+  <div class="facts">
+    <div class="fact"><b>18</b><span>active tools</span></div><div class="fact"><b>15</b><span>global extensions</span></div><div class="fact"><b>7</b><span>installed skills</span></div>
+    <div class="fact"><b>7</b><span>available models</span></div><div class="fact"><b>3</b><span>custom themes</span></div><div class="fact"><b>0</b><span>Pi packages</span></div>
+  </div>
+  <div class="note"><strong>Current defaults.</strong> <code>openai-codex/gpt-5.6-sol</code>, medium thinking, <code>terminal-colors</code> theme. The active model accepts text and images, has a 272K context window, and allows up to 128K output tokens.</div>
+  <div class="note warn"><strong>Prompt scope.</strong> The exact prompt below applies to this working directory and a normal startup with no overriding CLI flags. A trusted project's <code>AGENTS.md</code>, <code>.pi/SYSTEM.md</code>, project skills, project extensions, or tool flags can change it.</div>
+</section>
+<section id="prompt-build">
+  <h2>How the prompt is assembled</h2>
+  <div class="flow" aria-label="System prompt construction flow">
+    <div><strong>Pi core</strong><br><span class="small">Role, active tool snippets, built-in and extension guidelines, Pi documentation paths.</span></div><i aria-hidden="true">+</i>
+    <div><strong>Progressive skills</strong><br><span class="small">Names, descriptions, and paths for six agent-visible skills. Full skill text loads only when needed.</span></div><i aria-hidden="true">+</i>
+    <div><strong>Run context</strong><br><span class="small">Current working directory. No context file or appended prompt was found here.</span></div>
+  </div>
+  <p>There is no global or project <code>SYSTEM.md</code>, <code>APPEND_SYSTEM.md</code>, <code>AGENTS.md</code>, or <code>CLAUDE.md</code> in this run. The prompt therefore comes from Pi's default builder, tool metadata, visible skill metadata, and the current directory.</p>
+  <p>The <code>html-it</code> text at the start of your request is a skill expansion in the user message. It is not part of the persistent system prompt. Likewise, <code>grill-me</code> is installed and has a slash command, but <code>disable-model-invocation: true</code> removes it from the system prompt.</p>
+  <div class="note warn"><strong>Prompt wrinkles worth fixing.</strong> One subagent guideline currently reads <code>OpenCode.Defaults to scout agent .Tell scout...</code>. The core prompt also says to use Bash for operations such as <code>rg</code> and <code>find</code>, while later extension rules prefer the dedicated <code>rg</code> and <code>fd</code> tools. Later instructions are clearer, but the contradiction costs attention.</div>
+</section>
+<section id="tools">
+  <h2>Model-callable tools</h2>
+  <table><thead><tr><th>Tool</th><th>State</th><th>Capability and limits</th></tr></thead><tbody>
+    <tr><td>read</td><td><span class="status on">active</span></td><td>Reads text and common image formats. Text truncates at 2,000 lines or 50KB and supports offsets.</td></tr>
+    <tr><td>bash</td><td><span class="status on">active</span></td><td>Runs local Bash with no default timeout. Tail truncation is 2,000 lines or 50KB. Receives current <code>PI_*</code> session metadata.</td></tr>
+    <tr><td>edit</td><td><span class="status on">active</span></td><td>Exact, unique, non-overlapping replacements in one file. Multiple disjoint edits can run in one call.</td></tr>
+    <tr><td>write</td><td><span class="status on">active</span></td><td>Creates or fully overwrites files and parent directories.</td></tr>
+    <tr><td>ask_user</td><td><span class="status on">active</span></td><td>One interactive multiple-choice question, two to five options, plus automatic free-form response and dismissal.</td></tr>
+    <tr><td>bg_start/status/list/kill</td><td><span class="status on">active</span></td><td>Up to eight session-scoped background terminals. They get no stdin. Logs spill to files; final output returns asynchronously.</td></tr>
+    <tr><td>fd</td><td><span class="status on">active</span></td><td>Gitignore-aware name and path discovery with type, extension, glob, hidden-file, depth, and result controls.</td></tr>
+    <tr><td>rg</td><td><span class="status on">active</span></td><td>Gitignore-aware content search with regex or literals, glob/type filters, case control, context lines, and match limits.</td></tr>
+    <tr><td>subagent_spawn/wait/cancel/check/list</td><td><span class="status on">active</span></td><td>Runs up to four isolated outer children through Pi, OpenCode scout, or Codex. Results can arrive asynchronously.</td></tr>
+    <tr><td>workflow</td><td><span class="status on">active</span></td><td>Runs a restricted JavaScript orchestration DSL only when requested. Up to 32 child calls, global concurrency four, phases, parallel fan-out, JSON schemas, artifacts, and optional background mode.</td></tr>
+    <tr><td>zsh</td><td><span class="status on">active</span></td><td>Runs commands after loading <code>.zshenv</code>, <code>.zprofile</code>, and <code>.zshrc</code>. Normal Bash calls also expand a leading zsh alias.</td></tr>
+    <tr><td>grep / find / ls</td><td><span class="status off">inactive</span></td><td>Registered stock tools, removed from the active set at session start by <code>disable-builtin-search.ts</code>.</td></tr>
+  </tbody></table>
+</section>
+<section id="extensions">
+  <h2>Loaded extensions</h2>
+  <table><thead><tr><th>Extension</th><th>What it adds</th></tr></thead><tbody>
+    <tr><td>ask-user</td><td>The structured <code>ask_user</code> tool and its prompt rules.</td></tr>
+    <tr><td>background-terminals</td><td>Four background terminal tools, <code>/ps</code>, live status, log capture, and completion messages.</td></tr>
+    <tr><td>copy-all</td><td><code>/copy-all</code> copies every user and assistant message on the current branch.</td></tr>
+    <tr><td>diffs.ts</td><td>Tracks files changed during the last agent run and opens a selected file in Zed through <code>/diff</code>.</td></tr>
+    <tr><td>disable-builtin-search.ts</td><td>Deactivates stock <code>grep</code> and <code>find</code>. Stock <code>ls</code> is also inactive in the captured runtime.</td></tr>
+    <tr><td>file-search</td><td>Adds typed <code>fd</code> and <code>rg</code> tools with bounded output.</td></tr>
+    <tr><td>git-info</td><td>Polls Git every three seconds, checks the current PR through <code>gh</code>, supplies footer state, <code>/lg</code>, and <code>/pr</code>.</td></tr>
+    <tr><td>herdr-agent-state.ts</td><td>When Herdr environment variables are present, reports working, blocked, idle, and session state over a local socket. It is inert otherwise.</td></tr>
+    <tr><td>model-info</td><td>Publishes model, thinking level, context use, session cost, and estimated output tokens per second to the custom footer.</td></tr>
+    <tr><td>pi-cloak</td><td>Masks configured secrets in results returned by the <code>read</code> tool and adds <code>/cloak-status</code>.</td></tr>
+    <tr><td>pi-skill-toggle</td><td><code>/toggle-skills</code> edits skill frontmatter to switch model invocation on or off.</td></tr>
+    <tr><td>subagents</td><td>Pi, OpenCode scout, and Codex child backends, management tools, <code>/btw</code>, and <code>/subagents</code>.</td></tr>
+    <tr><td>ui-customization</td><td>Replaces the header and footer, sets the terminal title, hides the theme resource section, and combines Git and model telemetry.</td></tr>
+    <tr><td>workflows</td><td>Sandboxed workflow runner, dashboard, persisted artifacts, background completion, <code>/workflows</code>, and structured child output.</td></tr>
+    <tr><td>zsh-completions.ts</td><td>Loads zsh aliases, adds <code>zsh</code>, routes <code>!</code>/<code>!!</code> through zsh, and adds shell completion in the TUI.</td></tr>
+  </tbody></table>
+</section>
+<section id="commands">
+  <h2>Commands</h2>
+  <h3>Custom and resource commands</h3>
+  <div class="pillrow"><span class="pill">/ps</span><span class="pill">/copy-all</span><span class="pill">/diff</span><span class="pill">/lg</span><span class="pill">/pr</span><span class="pill">/cloak-status</span><span class="pill">/toggle-skills</span><span class="pill">/btw</span><span class="pill">/subagents</span><span class="pill">/workflows</span><span class="pill">/codex-review</span></div>
+  <p><code>/codex-review</code> is the sole prompt template. It safely builds a <code>codex review</code> invocation for uncommitted changes, a commit, or a base branch, then launches it through <code>bg_start</code>.</p>
+  <h3>Built-in Pi controls</h3>
+  <p>Authentication and models, llama.cpp management, settings, session creation and resume, naming, tree navigation, fork and clone, compaction, copy, export/import/share, reload, hotkeys, changelog, trust, and quit remain available through Pi's built-in slash commands.</p>
+</section>
+<section id="skills">
+  <h2>Skills</h2>
+  <table><thead><tr><th>Skill</th><th>Visibility</th><th>Behavior</th></tr></thead><tbody>
+    <tr><td>background-terminals</td><td><span class="status on">agent-visible</span></td><td>Use background terminals for servers, watchers, streaming builds, and long jobs.</td></tr>
+    <tr><td>git-worktrees</td><td><span class="status on">agent-visible</span></td><td>Prefer the <code>wt</code> CLI for worktrees and inspect its help before use.</td></tr>
+    <tr><td>grill-me</td><td><span class="status manual">manual only</span></td><td>Relentless design-tree questioning. Available as <code>/skill:grill-me</code>, hidden from automatic model selection.</td></tr>
+    <tr><td>html-it</td><td><span class="status on">agent-visible</span></td><td>Create responsive, accessible, self-contained HTML communication artifacts and verify them.</td></tr>
+    <tr><td>subagents</td><td><span class="status on">agent-visible</span></td><td>Routes general work to Pi, web research to read-only OpenCode scout, and browser or image work to Codex.</td></tr>
+    <tr><td>unslop</td><td><span class="status on">agent-visible</span></td><td>Always removes stock AI phrasing and forces plainer, more human writing.</td></tr>
+    <tr><td>workflows</td><td><span class="status on">agent-visible</span></td><td>Rules for requested workflow orchestration, model choice, schemas, phases, and concurrency.</td></tr>
+  </tbody></table>
+  <p>All seven also have explicit <code>/skill:name</code> commands. Pi puts only skill metadata in the base prompt. Invoking a skill inserts its complete instructions into a user message.</p>
+</section>
+<section id="models">
+  <h2>Models and runtime behavior</h2>
+  <p>Authentication exists only for <code>openai-codex</code>. No user <code>models.json</code> is present, so there are no custom model or provider definitions.</p>
+  <table><thead><tr><th>Model</th><th>Context</th><th>Max output</th><th>Input</th></tr></thead><tbody>
+    <tr><td>gpt-5.3-codex-spark</td><td>128K</td><td>128K</td><td>text</td></tr>
+    <tr><td>gpt-5.4</td><td>272K</td><td>128K</td><td>text, image</td></tr>
+    <tr><td>gpt-5.4-mini</td><td>272K</td><td>128K</td><td>text, image</td></tr>
+    <tr><td>gpt-5.5</td><td>272K</td><td>128K</td><td>text, image</td></tr>
+    <tr><td>gpt-5.6-luna</td><td>272K</td><td>128K</td><td>text, image</td></tr>
+    <tr><td>gpt-5.6-sol</td><td>272K</td><td>128K</td><td>text, image, current default</td></tr>
+    <tr><td>gpt-5.6-terra</td><td>272K</td><td>128K</td><td>text, image</td></tr>
+  </tbody></table>
+  <details><summary>Defaults inherited because settings do not override them</summary><ul>
+    <li>Automatic compaction is enabled, reserving 16,384 response tokens and keeping 20,000 recent tokens.</li>
+    <li>Transient agent retries are enabled, up to three attempts with 2s, 4s, and 8s backoff.</li>
+    <li>Steering and follow-up queues deliver one message at a time.</li>
+    <li>Transport selection is automatic. Images display and auto-resize by default.</li>
+    <li>Project trust defaults to <code>ask</code>. In non-interactive mode, unapproved project resources are ignored.</li>
+    <li>Install telemetry and version checks retain Pi defaults because the settings file does not disable them.</li>
+  </ul></details>
+</section>
+<section id="ui">
+  <h2>Interface and Git integration</h2>
+  <ul>
+    <li>The active theme is <code>terminal-colors</code>. Other custom themes are <code>kanagawa-dragon</code> and <code>tokyonight</code>; Pi's built-in dark and light themes also exist.</li>
+    <li>No <code>keybindings.json</code> exists, so Pi uses stock bindings. Examples include Ctrl+L for model selection, Ctrl+P for model cycling, Shift+Tab for thinking level, Ctrl+O for tool expansion, and Ctrl+X to copy the last response.</li>
+    <li>The custom two-line footer shows the directory, provider/model, thinking level, context percentage and capacity, cost, token speed, branch, changed-file count, and linked pull request.</li>
+    <li>Git state refreshes after input and tool completion and on a three-second background poll. The <code>gh</code> CLI supplies PR state.</li>
+    <li>Session history is persistent JSONL with branching. Your session directory currently occupies about 21MB.</li>
+  </ul>
+</section>
+<section id="security">
+  <h2>Security boundaries</h2>
+  <div class="risk"><strong>Broad local authority.</strong> The parent agent can read, create, overwrite, edit, and execute files with your user account's permissions. There is no general approval gate, sandbox, protected-path extension, or command confirmation layer.</div>
+  <div class="risk"><strong>Cloaking is narrow.</strong> <code>pi-cloak</code> masks values from matching <code>.env</code>, <code>.vars</code>, OpenCode config, TOML token, JSON Cloudflare fields, and auth files only when content comes back through <code>read</code>. It does not sanitize <code>bash</code>, <code>zsh</code>, <code>rg</code>, <code>fd</code>, arbitrary custom tools, or extension logs.</div>
+  <div class="note warn"><strong>Project code can execute.</strong> Trusted project-local extensions and installed Pi packages run with full process permissions. Your global trust store currently remembers two trusted project paths. No third-party Pi packages are installed.</div>
+  <ul>
+    <li>Background terminals and child agents are session-scoped and cleaned up when the session ends or reloads.</li>
+    <li>Workflow JavaScript itself has no imports, filesystem, network, process APIs, eval, or timers. Its child agents still receive normal coding tools appropriate to their isolated session.</li>
+    <li>OpenCode scout is configured as read-only for web work. The Codex route has browser tooling and workspace write access.</li>
+    <li>Credentials are stored in <code>auth.json</code>; this audit read only provider names and field names, not credential values.</li>
+  </ul>
+</section>
+<section id="absent">
+  <h2>What is absent or currently inactive</h2>
+  <ul>
+    <li>No custom <code>SYSTEM.md</code>, appended system prompt, or context file.</li>
+    <li>No project-local <code>.pi</code> resources in this working directory.</li>
+    <li>No installed npm or Git Pi packages.</li>
+    <li>No custom model registry file and no provider besides authenticated OpenAI Codex.</li>
+    <li>No custom keybindings.</li>
+    <li>No general web-search tool on the parent. Web work is routed to the OpenCode scout child.</li>
+    <li>No permission gate, filesystem sandbox, protected-path rule, auto-commit, plan mode, or todo extension.</li>
+    <li>No native MCP integration on the parent. Codex children may use Playwright MCP.</li>
+  </ul>
+  <p class="small">Repository state at capture: <code>skills/subagents/SKILL.md</code> modified, and <code>prompts/</code> plus <code>skills/html-it/</code> untracked. Latest commit <code>a965fc4</code>. This matters because a clean checkout would not exactly reproduce the active resources.</p>
+</section>
+<section id="prompt">
+  <h2>Exact Pi-generated system prompt</h2>
+  <div class="promptbar"><p>7,785 bytes, captured from <code>ctx.getSystemPrompt()</code> in a fresh RPC session.</p><button id="copyPrompt" type="button">Copy prompt</button></div>
+  <pre id="systemPrompt">You are an expert coding assistant operating inside pi, a coding agent harness. You help users by reading files, executing commands, editing code, and writing new files.
+
+Available tools:
+- read: Read file contents
+- bash: Execute bash commands (ls, grep, find, etc.)
+- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call
+- write: Create or overwrite files
+- ask_user: Ask the user a multiple-choice question (2-5 options plus a free-form answer)
+- bg_start: Run a long-lived shell command in the background (dev servers, builds, watchers); output is captured and you&#x27;re notified on exit
+- fd: Find files and directories by name with fd (fast, gitignore-aware).
+- rg: Search file contents with ripgrep (fast regex content search).
+- subagent_spawn: Delegate general work to Pi, web research to OpenCode scout, and browser or image work to Codex
+- workflow: Orchestrate isolated subagents from an inline JS script: phase()/agent()/parallel() with structured outputs and optional background execution
+- zsh: Run commands that require the user&#x27;s zsh configuration
+
+In addition to the tools above, you may have access to other custom tools depending on the project.
+
+Guidelines:
+- Use bash for file operations like ls, rg, find
+- Use read to examine files instead of cat or sed.
+- You can inspect PI_* environment variables for current model and session details.
+- Use edit for precise changes (edits[].oldText must match exactly)
+- When changing multiple separate locations in one file, use one edit call with multiple entries in edits[] instead of multiple edit calls
+- Each edits[].oldText is matched against the original file, not after earlier edits are applied. Do not emit overlapping or nested edits. Merge nearby changes into one edit.
+- Keep edits[].oldText as small as possible while still being unique in the file. Do not pad with large unchanged regions.
+- Use write only for new files or complete rewrites.
+- When asking the user a question whose likely answers can be enumerated, use the ask_user tool instead of asking in plain text.
+- Ask one question per ask_user call; ask follow-up questions in subsequent calls.
+- Use bg_start for commands expected to run long or indefinitely (servers, watch modes, long builds); use the regular bash tool for quick commands.
+- bg_start processes receive no stdin — never start a command that requires interactive input.
+- After bg_start, keep working; the exit result arrives automatically. Use bg_status only when you need current output before continuing.
+- Use fd as the primary tool for discovering files and directories by name, extension, or glob instead of bash with find or ls -R.
+- Use rg instead of fd when searching file contents rather than file names.
+- Keep using bash for complex multi-step workflows that pipe or post-process file listings.
+- Use rg as the primary tool for searching file contents instead of bash with grep.
+- Use fd instead of rg when looking for files by name rather than content.
+- Set fixed_strings on rg when searching for literal code snippets containing regex metacharacters.
+- Keep using bash for complex multi-step workflows that combine searching with other commands.
+- Use subagent_spawn for self-contained background tasks. Include all context, paths, constraints, and expected output in the child prompt.
+- Use Pi for general coding, implementation or when no specialist route applies.
+- Route web fetching, search, and deep research to OpenCode.Defaults to scout agent .Tell scout to invoke its read-only explore subagent when it needs deeper codebase inspection.
+- Route browser reproduction, debugging, testing, and fixes to Codex, which has the Playwright MCP server and workspace write access.
+- Route raster image generation or editing for project assets to Codex and tell it to use the imagegen skill.
+- After spawning, keep working. Results arrive automatically, so call subagent_wait only when progress depends on the result.
+- Use workflow when a task needs several subagents with phase dependencies or dynamic fan-out; keep single small delegations in the main session.
+- In workflow scripts, agent() never throws — always check `.ok` on its result before using `.output`/`.structured`.
+- Use zsh instead of bash when a command requires the user&#x27;s zsh aliases, functions, PATH, or rc-file environment; otherwise prefer bash.
+- Be concise in your responses
+- Show file paths clearly when working with files
+
+Pi documentation (read only when the user asks about pi itself, its SDK, extensions, themes, skills, or TUI):
+- Main documentation: /home/zoraonice/.config/nvm/versions/node/v24.16.0/lib/node_modules/@earendil-works/pi-coding-agent/README.md
+- Additional docs: /home/zoraonice/.config/nvm/versions/node/v24.16.0/lib/node_modules/@earendil-works/pi-coding-agent/docs
+- Examples: /home/zoraonice/.config/nvm/versions/node/v24.16.0/lib/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)
+- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory
+- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), pi packages (docs/packages.md), environment variables (docs/environment-variables.md)
+- When working on pi topics, read the docs and examples, and follow .md cross-references before implementing
+- Always read pi .md files completely and follow links to related docs (e.g., tui.md for TUI API details)
+
+The following skills provide specialized instructions for specific tasks.
+Use the read tool to load a skill&#x27;s file when the task matches its description.
+When a skill file references a relative path, resolve it against the skill directory (parent of SKILL.md / dirname of the path) and use that absolute path in tool commands.
+
+&lt;available_skills&gt;
+  &lt;skill&gt;
+    &lt;name&gt;background-terminals&lt;/name&gt;
+    &lt;description&gt;Run and manage long-lived shell commands in background terminals. Use for dev servers, watchers, streaming builds, and other commands that should keep running while the agent continues working.&lt;/description&gt;
+    &lt;location&gt;/home/zoraonice/.pi/agent/skills/background-terminals/SKILL.md&lt;/location&gt;
+  &lt;/skill&gt;
+  &lt;skill&gt;
+    &lt;name&gt;git-worktrees&lt;/name&gt;
+    &lt;description&gt;Manage Git worktrees with the wt CLI. Use this skill by default whenever the user mentions worktrees, parallel work, parallel branches, or separate checkouts for agents.&lt;/description&gt;
+    &lt;location&gt;/home/zoraonice/.pi/agent/skills/git-worktrees/SKILL.md&lt;/location&gt;
+  &lt;/skill&gt;
+  &lt;skill&gt;
+    &lt;name&gt;html-it&lt;/name&gt;
+    &lt;description&gt;Create polished, self-contained HTML documents instead of long Markdown responses.&lt;/description&gt;
+    &lt;location&gt;/home/zoraonice/.pi/agent/skills/html-it/SKILL.md&lt;/location&gt;
+  &lt;/skill&gt;
+  &lt;skill&gt;
+    &lt;name&gt;subagents&lt;/name&gt;
+    &lt;description&gt;Use when the user asks to delegate work to subagents.&lt;/description&gt;
+    &lt;location&gt;/home/zoraonice/.pi/agent/skills/subagents/SKILL.md&lt;/location&gt;
+  &lt;/skill&gt;
+  &lt;skill&gt;
+    &lt;name&gt;unslop&lt;/name&gt;
+    &lt;description&gt;Cut AI tells from any writing. Must always apply.&lt;/description&gt;
+    &lt;location&gt;/home/zoraonice/.pi/agent/skills/unslop/SKILL.md&lt;/location&gt;
+  &lt;/skill&gt;
+  &lt;skill&gt;
+    &lt;name&gt;workflows&lt;/name&gt;
+    &lt;description&gt;Use when the user asks for ultracode, a workflow, or multi-agent orchestration.&lt;/description&gt;
+    &lt;location&gt;/home/zoraonice/.pi/agent/skills/workflows/SKILL.md&lt;/location&gt;
+  &lt;/skill&gt;
+&lt;/available_skills&gt;
+Current working directory: /home/zoraonice/.pi/agent</pre>
+  <div class="note"><strong>Boundary.</strong> This is the exact prompt Pi built before the first model turn. An extension could still alter a prompt in <code>before_agent_start</code> or rewrite the provider payload. None of your loaded extensions currently does that. Provider-side instructions outside Pi's request are not inspectable from this config.</div>
+</section>
+</main>
+</div>
+<footer>Generated from <code>settings.json</code>, live RPC state, active tool metadata, extension source, skill frontmatter, model listing, and Pi 0.84.1 documentation. Secret values were excluded.</footer>
+<script>
+const button=document.getElementById('copyPrompt');
+button.addEventListener('click',async()=>{const text=document.getElementById('systemPrompt').textContent;try{await navigator.clipboard.writeText(text);button.textContent='Copied';setTimeout(()=>button.textContent='Copy prompt',1800)}catch{const range=document.createRange();range.selectNodeContents(document.getElementById('systemPrompt'));const sel=getSelection();sel.removeAllRanges();sel.addRange(range);button.textContent='Selected'}});
+</script>
+</body>
+</html>

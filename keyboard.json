@@ -1,0 +1,5 @@
+{
+  "tui.editor.historyPrevious": "ctrl+p",
+  "tui.editor.historyNext": "ctrl+n",
+  "tui.editor.deleteWordBackward": ["ctrl+w", "alt+backspace"]
+}
